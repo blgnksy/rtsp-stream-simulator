@@ -1,0 +1,141 @@
+x-streamer-common: &streamer-common
+  image: linuxserver/ffmpeg:latest
+  restart: unless-stopped
+  depends_on:
+    - rtsp-server
+  networks:
+    - rtsp-net
+
+services:
+  rtsp-server:
+    image: bluenviron/mediamtx:latest
+    container_name: rtsp-server
+    restart: unless-stopped
+    ports:
+      - "8554:8554"   # RTSP
+      - "1935:1935"   # RTMP
+      - "8888:8888"   # HLS
+      - "8889:8889"   # WebRTC
+    environment:
+      - MTX_PROTOCOLS=tcp,udp
+    networks:
+      - rtsp-net
+
+  stream-1:
+    <<: *streamer-common
+    container_name: stream-1
+    volumes:
+      - ${VIDEO_DIR:-./videos}:/videos:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        sleep 5
+        ffmpeg -re -stream_loop -1 \
+          -i /videos/${STREAM1_FILE:-video1.mp4} \
+          -c:v libx264 \
+          -preset ${STREAM1_PRESET:-medium} \
+          -crf ${STREAM1_QUALITY:-23} \
+          -b:v ${STREAM1_BITRATE:-4M} \
+          -maxrate ${STREAM1_BITRATE:-4M} \
+          -bufsize ${STREAM1_BUFSIZE:-8M} \
+          -vf "scale=${STREAM1_RESOLUTION:-1920x1080},fps=${STREAM1_FPS:-25}" \
+          -g ${STREAM1_GOP:-50} \
+          -c:a aac -b:a 128k \
+          -f rtsp -rtsp_transport tcp \
+          rtsp://rtsp-server:8554/stream1
+
+  stream-2:
+    <<: *streamer-common
+    container_name: stream-2
+    volumes:
+      - ${VIDEO_DIR:-./videos}:/videos:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        sleep 5
+        ffmpeg -re -stream_loop -1 \
+          -i /videos/${STREAM2_FILE:-video2.mp4} \
+          -c:v libx264 \
+          -preset ${STREAM2_PRESET:-medium} \
+          -crf ${STREAM2_QUALITY:-23} \
+          -b:v ${STREAM2_BITRATE:-4M} \
+          -maxrate ${STREAM2_BITRATE:-4M} \
+          -bufsize ${STREAM2_BUFSIZE:-8M} \
+          -vf "scale=${STREAM2_RESOLUTION:-1920x1080},fps=${STREAM2_FPS:-25}" \
+          -g ${STREAM2_GOP:-50} \
+          -c:a aac -b:a 128k \
+          -f rtsp -rtsp_transport tcp \
+          rtsp://rtsp-server:8554/stream2
+
+  stream-3:
+    <<: *streamer-common
+    container_name: stream-3
+    volumes:
+      - ${VIDEO_DIR:-./videos}:/videos:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        sleep 5
+        ffmpeg -re -stream_loop -1 \
+          -i /videos/${STREAM3_FILE:-video3.mp4} \
+          -c:v libx264 \
+          -preset ${STREAM3_PRESET:-medium} \
+          -crf ${STREAM3_QUALITY:-23} \
+          -b:v ${STREAM3_BITRATE:-4M} \
+          -maxrate ${STREAM3_BITRATE:-4M} \
+          -bufsize ${STREAM3_BUFSIZE:-8M} \
+          -vf "scale=${STREAM3_RESOLUTION:-1920x1080},fps=${STREAM3_FPS:-25}" \
+          -g ${STREAM3_GOP:-50} \
+          -c:a aac -b:a 128k \
+          -f rtsp -rtsp_transport tcp \
+          rtsp://rtsp-server:8554/stream3
+
+  stream-4:
+    <<: *streamer-common
+    container_name: stream-4
+    volumes:
+      - ${VIDEO_DIR:-./videos}:/videos:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        sleep 5
+        ffmpeg -re -stream_loop -1 \
+          -i /videos/${STREAM4_FILE:-video4.mp4} \
+          -c:v libx264 \
+          -preset ${STREAM4_PRESET:-medium} \
+          -crf ${STREAM4_QUALITY:-23} \
+          -b:v ${STREAM4_BITRATE:-4M} \
+          -maxrate ${STREAM4_BITRATE:-4M} \
+          -bufsize ${STREAM4_BUFSIZE:-8M} \
+          -vf "scale=${STREAM4_RESOLUTION:-1920x1080},fps=${STREAM4_FPS:-25}" \
+          -g ${STREAM4_GOP:-50} \
+          -c:a aac -b:a 128k \
+          -f rtsp -rtsp_transport tcp \
+          rtsp://rtsp-server:8554/stream4
+
+  stream-5:
+    <<: *streamer-common
+    container_name: stream-5
+    volumes:
+      - ${VIDEO_DIR:-./videos}:/videos:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        sleep 5
+        ffmpeg -re -stream_loop -1 \
+          -i /videos/${STREAM5_FILE:-video5.mp4} \
+          -c:v libx264 \
+          -preset ${STREAM5_PRESET:-medium} \
+          -crf ${STREAM5_QUALITY:-23} \
+          -b:v ${STREAM5_BITRATE:-4M} \
+          -maxrate ${STREAM5_BITRATE:-4M} \
+          -bufsize ${STREAM5_BUFSIZE:-8M} \
+          -vf "scale=${STREAM5_RESOLUTION:-1920x1080},fps=${STREAM5_FPS:-25}" \
+          -g ${STREAM5_GOP:-50} \
+          -c:a aac -b:a 128k \
+          -f rtsp -rtsp_transport tcp \
+          rtsp://rtsp-server:8554/stream5
+
+networks:
+  rtsp-net:
+    driver: bridge
